@@ -1,28 +1,342 @@
 <!DOCTYPE html>
 <html>
-    <head></head>
-    <body>
-        <h2>Number Guessing Game</h2>
-        <p>Guess the secret number between 1 and 10</p>
-        <button onclick="startGame()">Start Game</button>
-        <script>
-            function startGame()
-            {
-                const secretNumber = Math.ceil(Math.random()*10);
-                let guess = 0;
-                while(guess !== secretNumber){
-                    guess = parseInt(prompt("Enter your guess(1-10):"));
-                    if (guess == secretNumber) {
-                        alert("Correct! The number was " + secretNumber);
-                    } else if (guess > secretNumber) {
-                        alert("Too high! Try again");
-                    } else if (guess < secretNumber){
-                        alert("Too low! Try again");
-                    } else {
-                        alert("Please enter a valid number")
-                    }
-                }
-            }
-        </script>
-    </body>
+<head>
+    <title>Number Guessing Game</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    /* Main Game Card */
+    .game-container {
+        width: 380px;
+        padding: 40px 30px;
+        text-align: center;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        font-size: 30px;
+        color: #333;
+    }
+
+    p {
+        margin-bottom: 30px;
+        color: #666;
+        font-size: 16px;
+    }
+
+    .start-btn {
+        padding: 13px 28px;
+        border: none;
+        border-radius: 10px;
+        background: #667eea;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .start-btn:hover {
+        background: #5568d9;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(102, 126, 234, 0.35);
+    }
+
+    /* Popup Background */
+    .popup {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    /* Popup Box */
+    .popup-box {
+        width: 350px;
+        padding: 30px;
+        background: white;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        animation: popupAnimation 0.25s ease;
+    }
+
+    @keyframes popupAnimation {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .popup-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .popup-box h3 {
+        margin: 10px 0;
+        color: #333;
+        font-size: 23px;
+    }
+
+    .popup-box p {
+        margin: 10px 0 20px;
+        color: #666;
+    }
+
+    /* Input */
+    #guessInput {
+        width: 100%;
+        padding: 13px;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        outline: none;
+        font-size: 16px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    #guessInput:focus {
+        border-color: #667eea;
+    }
+
+    /* Popup Buttons */
+    .popup-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: #667eea;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .popup-btn:hover {
+        background: #5568d9;
+    }
+
+    .close-btn {
+        margin-top: 10px;
+        background: #eee;
+        color: #444;
+    }
+
+    .close-btn:hover {
+        background: #ddd;
+    }
+
+    /* Message Popup */
+    #messagePopup .popup-box {
+        width: 350px;
+    }
+
+    #message {
+        font-size: 17px;
+        line-height: 1.5;
+    }
+</style>
+</head>
+
+<body>
+<!-- Main Game -->
+<div class="game-container">
+    <h2>🎯 Number Guessing Game</h2>
+
+    <p>
+        Guess the secret number between
+        <strong>1 and 10</strong>
+    </p>
+
+    <button class="start-btn" onclick="startGame()">
+        Start Game
+    </button>
+</div>
+
+
+<!-- Guess Popup -->
+<div class="popup" id="guessPopup">
+
+    <div class="popup-box">
+
+        <div class="popup-icon">🤔</div>
+
+        <h3>Make Your Guess</h3>
+
+        <p>Enter a number between 1 and 10</p>
+
+        <input
+            type="number"
+            id="guessInput"
+            min="1"
+            max="10"
+            placeholder="Enter your guess"
+        >
+
+        <button class="popup-btn" onclick="checkGuess()">
+            Guess
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- Message Popup -->
+<div class="popup" id="messagePopup">
+
+    <div class="popup-box">
+
+        <div class="popup-icon" id="messageIcon">💡</div>
+
+        <h3 id="messageTitle">Message</h3>
+
+        <p id="message"></p>
+
+        <button class="popup-btn" onclick="closeMessage()">
+            OK
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    let secretNumber;
+
+
+    function startGame()
+    {
+        secretNumber = Math.ceil(Math.random() * 10);
+
+        document.getElementById("guessPopup").style.display = "flex";
+
+        document.getElementById("guessInput").value = "";
+
+        setTimeout(function() {
+            document.getElementById("guessInput").focus();
+        }, 100);
+    }
+
+
+    function checkGuess()
+    {
+        const input = document.getElementById("guessInput");
+
+        const guess = parseInt(input.value);
+
+
+        // Check invalid input
+        if (isNaN(guess) || guess < 1 || guess > 10)
+        {
+            showMessage(
+                "⚠️",
+                "Invalid Guess",
+                "Please enter a number between 1 and 10."
+            );
+
+            return;
+        }
+
+
+        // Correct answer
+        if (guess === secretNumber)
+        {
+            document.getElementById("guessPopup").style.display = "none";
+
+            showMessage(
+                "🎉",
+                "Correct!",
+                "Great job! The secret number was " + secretNumber + "."
+            );
+        }
+
+
+        // Guess is too high
+        else if (guess > secretNumber)
+        {
+            showMessage(
+                "⬆️",
+                "Too High!",
+                "Your guess is too high. Try again!"
+            );
+
+            input.value = "";
+        }
+
+
+        // Guess is too low
+        else
+        {
+            showMessage(
+                "⬇️",
+                "Too Low!",
+                "Your guess is too low. Try again!"
+            );
+
+            input.value = "";
+        }
+    }
+
+
+    function showMessage(icon, title, message)
+    {
+        document.getElementById("messageIcon").textContent = icon;
+
+        document.getElementById("messageTitle").textContent = title;
+
+        document.getElementById("message").textContent = message;
+
+        document.getElementById("messagePopup").style.display = "flex";
+    }
+
+
+    function closeMessage()
+    {
+        document.getElementById("messagePopup").style.display = "none";
+
+        document.getElementById("guessInput").focus();
+    }
+
+
+    // Press Enter to submit guess
+    document.getElementById("guessInput").addEventListener("keydown", function(event)
+    {
+        if (event.key === "Enter")
+        {
+            checkGuess();
+        }
+    });
+
+</script>
+
+</body>
 </html>
